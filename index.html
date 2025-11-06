@@ -26,8 +26,30 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
       overflow: hidden;
+      padding: 20px 0;
+    }
+
+    /* Área rolável dentro do relógio */
+    .screen-content {
+      flex: 1;
+      width: 100%;
+      overflow-y: auto;
+      scroll-behavior: smooth;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* 🔒 Esconde a barra de rolagem */
+    .screen-content::-webkit-scrollbar {
+      display: none;
+    }
+
+    .screen-content {
+      -ms-overflow-style: none;  /* IE e Edge */
+      scrollbar-width: none;     /* Firefox */
     }
 
     .time {
@@ -81,18 +103,47 @@
       box-shadow: 0 0 25px rgba(255,0,0,0.8);
     }
 
+    /* Caixinha da mensagem de emergência */
+    .sos-message {
+      display: none;
+      margin-top: 20px;
+      padding: 10px 15px;
+      border-radius: 10px;
+      background-color: rgba(255, 0, 0, 0.15);
+      border: 1px solid rgba(255, 0, 0, 0.6);
+      color: #ff8080;
+      text-align: center;
+      font-size: 14px;
+      width: 80%;
+      line-height: 1.4;
+    }
+
+    .visible {
+      display: block;
+    }
+
   </style>
 </head>
 <body>
   <div class="watch-container">
-    <div class="time" id="time">12:45</div>
-    <div class="date" id="date">Domingo, 05 Out</div>
+    <!-- Área que rola -->
+    <div class="screen-content" id="screenContent">
+      <div class="time" id="time">12:45</div>
+      <div class="date" id="date">Domingo, 05 Out</div>
 
-    <div class="buttons">
-      <button class="btn">▲</button>
-      <button class="btn">OK</button>
-      <button class="btn">▼</button>
-      <button class="btn btn-sos">SOS</button>
+      <div class="buttons">
+        <button class="btn" id="upButton">▲</button>
+        <button class="btn">OK</button>
+        <button class="btn" id="downButton">▼</button>
+        <button class="btn btn-sos" id="sosButton">SOS</button>
+      </div>
+
+      <!-- Mensagem de emergência -->
+      <div class="sos-message" id="sosMessage">
+        Estou precisando de ajuda!<br>
+        Minha localização é: <br>
+        <strong>UNASP SP - Estr. de Itapecerica, 5859 - Capão Redondo, São Paulo - SP, 05890-020</strong>
+      </div>
     </div>
   </div>
 
@@ -113,6 +164,26 @@
 
     setInterval(atualizarHora, 1000);
     atualizarHora();
+
+    const sosButton = document.getElementById('sosButton');
+    const sosMessage = document.getElementById('sosMessage');
+    const upButton = document.getElementById('upButton');
+    const downButton = document.getElementById('downButton');
+    const screenContent = document.getElementById('screenContent');
+
+    // Mostrar mensagem SOS ao clicar
+    sosButton.addEventListener('click', () => {
+      sosMessage.classList.add('visible');
+    });
+
+    // Rolagem controlada pelos botões ▲ e ▼
+    upButton.addEventListener('click', () => {
+      screenContent.scrollBy({ top: -100, behavior: 'smooth' });
+    });
+
+    downButton.addEventListener('click', () => {
+      screenContent.scrollBy({ top: 100, behavior: 'smooth' });
+    });
   </script>
 </body>
 </html>
